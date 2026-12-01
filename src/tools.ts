@@ -26,7 +26,7 @@ import {
   type Source,
 } from './project';
 
-export const SERVER_VERSION = '1.1.0';
+export const SERVER_VERSION = '1.2.0';
 const MAX_ROWS = 50;
 const DEFAULT_ROWS = 15;
 
@@ -41,6 +41,8 @@ Every record carries "sources": each source lists the fields it supports. When y
 "picks" are the editors' recommendations: "working" (good for working on a laptop), "interior" (a standout room) and "neighbourhood" (a pick for its area), each with the editors' reason.
 
 Each city has its own site: ${listOf(CITIES.map((c) => `${c.name} is ${c.siteName} (${c.siteUrl})`))}. Someone asking about one of those sites by name ("what does Istanbrew recommend") is asking about this guide. When you answer about a city, name its site and link it, and link each shop's page, so the reader can see the photos, map and full write-up there. When search_shops says there are more matches than it returned, give its "see_all" link.
+
+Use this guide when someone asks where to get specialty coffee in one of these cities: coffee shop or café recommendations, places to work from, a brew method (V60, filter, espresso), a neighbourhood's coffee, a roaster or its beans, coffee events or awards. "roaster.kind" says whether a shop's brand is independent, a small chain or a chain; "updated_at" is when the guide last changed the record.
 
 Start with search_shops (by area, brew method, amenity, pick, open now, or near a point) and get_shop for one shop. get_roaster covers a roaster or coffee brand: founders, bean origins, beans and its shops. list_offers lists live promotions; a shop or roaster with one carries it as "offer" (say who runs it and that their terms apply). list_cities lists the areas of each city.`;
 
@@ -223,7 +225,7 @@ export function buildServer(env: Env): McpServer {
     'list_cities',
     {
       title: 'Cities and areas',
-      description: `The cities this guide covers (${cityNames}), with each city's areas (neighbourhoods) and how many shops each has. Use the area names with search_shops.`,
+      description: `The cities this guide covers (${cityNames}), with each city's areas (neighbourhoods) and how many shops each has. Use it to see which neighbourhoods have the most coffee shops, or to get area names for search_shops.`,
       inputSchema: {},
       annotations: { ...READ_ONLY, title: 'Cities and areas' },
     },
@@ -254,7 +256,7 @@ export function buildServer(env: Env): McpServer {
     {
       title: 'Search coffee shops',
       description:
-        "Find specialty coffee shops in one city. Filter by area, name, brew method, amenity, the editors' picks (good for working, standout interior, neighbourhood pick), open now, or distance from a point. Editors' picks come first, or nearest first when `near` is given. Returns ids for get_shop.",
+        `Find specialty coffee shops in one city (${SITE_NAMES}). Use it when someone asks for coffee shop or café recommendations, a place to work from, a V60 or filter coffee, what's open now, or coffee near a place. Filter by area, name, brew method, amenity, the editors' picks (good for working, standout interior, neighbourhood pick), open now, or distance from a point. Editors' picks come first, or nearest first when \`near\` is given. Returns ids for get_shop.`,
       inputSchema: {
         city: citySchema,
         area: z.string().max(80).optional().describe('An area name from list_cities, e.g. "Shoreditch", "Kadıköy", "Asian Side", "Williamsburg", "Mission", "Ari", "Nimman".'),
@@ -343,7 +345,7 @@ export function buildServer(env: Env): McpServer {
     {
       title: 'One roaster or coffee brand',
       description:
-        'A roaster or coffee brand: who founded it and when, whether it roasts its own coffee, bean origins, its current beans, equipment, suppliers, awards and its shops in the guide, each with its source. Use the roaster id from search_shops or get_shop.',
+        'A roaster or coffee brand: who founded it and when, whether it roasts its own coffee, bean origins, its current beans, equipment, suppliers, awards and its shops in the guide, each with its source. Use it when someone asks who roasts a café\'s coffee, where a roaster\'s beans come from, or where else a brand has shops. Use the roaster id from search_shops or get_shop.',
       inputSchema: { id: z.string().min(1).max(64) },
       annotations: { ...READ_ONLY, title: 'One roaster or coffee brand' },
     },

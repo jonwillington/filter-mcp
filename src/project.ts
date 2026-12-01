@@ -223,13 +223,15 @@ export function projectShopRow(shop: ShopSummary, ctx: ShopContext, distanceMetr
     url: ctx.url,
     area: ctx.area?.name ?? null,
     address: shop.address,
+    coordinates: shop.coordinates,
     distance_metres: distanceMetres,
     open_now: shop.temporaryClosure ? false : openNow(shop.openingHours, ctx.timezone),
     temporarily_closed: temporaryClosure(shop),
-    roaster: ctx.brand ? { id: ctx.brand.id, name: ctx.brand.name, roasts_own_beans: ctx.brand.roastsOwnBeans } : null,
+    roaster: ctx.brand ? { id: ctx.brand.id, name: ctx.brand.name, kind: ctx.brand.type, roasts_own_beans: ctx.brand.roastsOwnBeans } : null,
     brew_methods: brewMethods(shop.brewMethods),
     amenities: known(shop.amenities),
     picks: picks(shop),
+    updated_at: shop.updatedAt,
     sources: [
       {
         supports: ['name', 'area', 'roaster', 'brew_methods', 'amenities', 'picks'],
@@ -238,7 +240,7 @@ export function projectShopRow(shop: ShopSummary, ctx: ShopContext, distanceMetr
         url: ctx.url,
       },
       {
-        supports: ['address', 'open_now'],
+        supports: ['address', 'coordinates', 'open_now'],
         title: 'Google Maps',
         publisher: 'Google',
         url: googleMapsUrl(name, shop.address, null),
@@ -297,6 +299,7 @@ export function projectShop(shop: ShopDetail, ctx: ShopContext) {
     awards: shop.awards.map(projectAward),
     upcoming_events: shop.events.slice(0, 5).map((e) => ({ name: e.name, starts_at: e.startsAt, ends_at: e.endsAt, website: e.website })),
     links: { website: shop.links.website, instagram: shop.links.instagram },
+    updated_at: shop.updatedAt,
     sources,
   };
 }
