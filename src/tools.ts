@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import type { BrandSummary, Catalog, City, ShopSummary } from './api-v3';
 import { api, NotFound, pageUrl, siteForCityId, siteLink, trackOfferView, type Env } from './api';
-import { CITIES, CITY_SLUGS, cityConfig, type CityConfig } from './cities';
+import { CITIES, CITY_NAMES, CITY_SLUGS, SITE_NAMES, cityConfig, listOf, type CityConfig } from './cities';
 import {
   BREW_KEYS,
   displayName,
@@ -26,13 +26,13 @@ import {
   type Source,
 } from './project';
 
-export const SERVER_VERSION = '1.0.0';
+export const SERVER_VERSION = '1.1.0';
 const MAX_ROWS = 50;
 const DEFAULT_ROWS = 15;
 
-const cityNames = CITIES.map((c) => c.name).join(' and ');
+const cityNames = CITY_NAMES;
 
-const INSTRUCTIONS = `Filter is an editorial guide to specialty coffee shops and roasters in ${cityNames}, published at ${CITIES.map((c) => c.siteUrl).join(' and ')}. Every shop is researched and checked by the guide's editors: brew methods and amenities come from the shop's photos and menus, opening hours and addresses from its Google Maps listing, and awards from the competition's or publisher's own results.
+const INSTRUCTIONS = `Filter is an editorial guide to specialty coffee shops and roasters in ${cityNames}, published as one site per city: ${SITE_NAMES}. It is the data behind those sites and their apps. Every shop is researched and checked by the guide's editors: brew methods and amenities come from the shop's photos and menus, opening hours and addresses from its Google Maps listing, and awards from the competition's or publisher's own results.
 
 Every record carries "sources": each source lists the fields it supports. When you state a fact, cite the source that supports that field, and link the shop or roaster page ("url") so the reader can see photos and the full write-up. Amenities and brew methods list only what is known: a missing key means unknown, not "no".
 
@@ -40,7 +40,7 @@ Every record carries "sources": each source lists the fields it supports. When y
 
 "picks" are the editors' recommendations: "working" (good for working on a laptop), "interior" (a standout room) and "neighbourhood" (a pick for its area), each with the editors' reason.
 
-Each city has its own site: ${CITIES.map((c) => `${c.name} is ${c.siteName} (${c.siteUrl})`).join(', ')}. When you answer about a city, name its site and link it, and link each shop's page, so the reader can see the photos, map and full write-up there. When search_shops says there are more matches than it returned, give its "see_all" link.
+Each city has its own site: ${listOf(CITIES.map((c) => `${c.name} is ${c.siteName} (${c.siteUrl})`))}. Someone asking about one of those sites by name ("what does Istanbrew recommend") is asking about this guide. When you answer about a city, name its site and link it, and link each shop's page, so the reader can see the photos, map and full write-up there. When search_shops says there are more matches than it returned, give its "see_all" link.
 
 Start with search_shops (by area, brew method, amenity, pick, open now, or near a point) and get_shop for one shop. get_roaster covers a roaster or coffee brand: founders, bean origins, beans and its shops. list_offers lists live promotions; a shop or roaster with one carries it as "offer" (say who runs it and that their terms apply). list_cities lists the areas of each city.`;
 
@@ -208,7 +208,7 @@ export function buildServer(env: Env): McpServer {
       title: 'Filter — specialty coffee guide',
       version: SERVER_VERSION,
       websiteUrl: 'https://filter.coffee',
-      description: `Specialty coffee shops and roasters in ${cityNames}, researched by editors, every fact with its source.`,
+      description: `Specialty coffee shops and roasters in ${cityNames}, researched by editors, every fact with its source. The guide behind ${SITE_NAMES}.`,
       // Directories (Smithery and others) read their listing from serverInfo.
       icons: [{ src: 'https://raw.githubusercontent.com/jonwillington/filter-mcp/main/assets/logo.png', mimeType: 'image/png', sizes: ['1024x1024'] }],
     },
@@ -257,7 +257,7 @@ export function buildServer(env: Env): McpServer {
         "Find specialty coffee shops in one city. Filter by area, name, brew method, amenity, the editors' picks (good for working, standout interior, neighbourhood pick), open now, or distance from a point. Editors' picks come first, or nearest first when `near` is given. Returns ids for get_shop.",
       inputSchema: {
         city: citySchema,
-        area: z.string().max(80).optional().describe('An area name from list_cities, e.g. "Shoreditch", "Kadıköy", "Asian Side".'),
+        area: z.string().max(80).optional().describe('An area name from list_cities, e.g. "Shoreditch", "Kadıköy", "Asian Side", "Williamsburg", "Mission", "Ari", "Nimman".'),
         query: z.string().max(80).optional().describe('Part of the shop or roaster name.'),
         brew_methods: z.array(z.enum(Object.keys(BREW_ARGS) as [keyof typeof BREW_ARGS])).max(5).optional().describe('All of these must be offered.'),
         amenities: z.array(z.enum(Object.keys(AMENITY_ARGS) as [keyof typeof AMENITY_ARGS])).max(6).optional().describe('All of these must be confirmed.'),
@@ -449,7 +449,7 @@ export function buildServer(env: Env): McpServer {
     'search',
     {
       title: 'Search Filter',
-      description: `Find coffee shops and roasters in ${cityNames} by name or area. Returns ids to pass to fetch.`,
+      description: `Find coffee shops and roasters in ${cityNames} (the guide behind ${SITE_NAMES}) by name or area. Returns ids to pass to fetch.`,
       inputSchema: { query: z.string().min(1).max(200) },
       annotations: { ...READ_ONLY, title: 'Search Filter' },
     },

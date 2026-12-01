@@ -1,7 +1,7 @@
 {
   "name": "filter",
-  "version": "1.0.0",
-  "description": "Specialty coffee shops and roasters in London and Istanbul, every fact with its source.",
+  "version": "1.1.0",
+  "description": "Specialty coffee shops and roasters in London, Istanbul, New York, San Francisco, Bangkok and Chiang Mai, every fact with its source. The guide behind filter, Istanbrew, nygrid, brewSF, bkkbrew and cnxbrew.",
   "mcpServers": {
     "filter": {
       "httpUrl": "https://mcp.filter.coffee/mcp"

@@ -15,7 +15,8 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/sdk/types.js';
 
 import type { Env } from './api';
-import { CITIES } from './cities';
+import { CITIES, CITY_NAMES, SITE_NAMES } from './cities';
+import { TOOL_SUMMARY } from './card';
 import { buildServer, SERVER_VERSION } from './tools';
 
 const CORS = {
@@ -97,6 +98,26 @@ async function handleMcp(req: Request, env: Env, ctx: ExecutionContext): Promise
   }
 }
 
+/** A server card (the draft MCP discovery format, served at both paths in use), so a crawler or a client that knows
+ *  only the domain can find the endpoint without a directory. */
+const CARD = {
+  $schema: 'https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json',
+  version: '1.0',
+  protocolVersion: LATEST_PROTOCOL_VERSION,
+  serverInfo: { name: 'io.github.jonwillington/filter', title: 'Filter — specialty coffee guide', version: SERVER_VERSION },
+  description: `Specialty coffee shops and roasters in ${CITY_NAMES}, researched by editors, every fact with its source. The guide behind ${SITE_NAMES}.`,
+  websiteUrl: 'https://filter.coffee',
+  iconUrl: 'https://raw.githubusercontent.com/jonwillington/filter-mcp/main/assets/logo.png',
+  documentationUrl: 'https://github.com/jonwillington/filter-mcp',
+  transport: { type: 'streamable-http', endpoint: 'https://mcp.filter.coffee/mcp' },
+  remotes: [{ type: 'streamable-http', url: 'https://mcp.filter.coffee/mcp' }],
+  authentication: { required: false, schemes: [] },
+  capabilities: { tools: { listChanged: false } },
+  tools: TOOL_SUMMARY,
+  cities: CITIES.map((c) => ({ name: c.name, site: c.siteName, url: c.siteUrl })),
+  usage: 'Free and read-only. Cite the guide and link the shop pages it returns.',
+};
+
 const ABOUT = {
   name: 'Filter MCP server',
   version: SERVER_VERSION,
@@ -114,6 +135,10 @@ export default {
 
     if (url.pathname === '/' || url.pathname === '') {
       return Response.json(ABOUT, { headers: CORS });
+    }
+
+    if (url.pathname === '/.well-known/mcp.json' || url.pathname === '/.well-known/mcp/server-card.json' || url.pathname === '/.well-known/mcp') {
+      return Response.json(CARD, { headers: { ...CORS, 'Cache-Control': 'public, max-age=3600' } });
     }
 
     if (url.pathname === '/mcp') {

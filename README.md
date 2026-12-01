@@ -1,6 +1,6 @@
 # filter-mcp
 
-Filter's specialty coffee guide (London and Istanbul) as a remote MCP server, so people can
+Filter's specialty coffee guide (London, Istanbul, New York, San Francisco, Bangkok and Chiang Mai; the data behind filter, Istanbrew, nygrid, brewSF, bkkbrew and cnxbrew) as a remote MCP server, so people can
 ask ChatGPT, Claude, Cursor or Gemini about coffee shops and get answers from the guide, with
 a source for every fact and a link back to the city site.
 

@@ -8,8 +8,8 @@ so no test credentials are needed anywhere.
 | Field | Value |
 |---|---|
 | Name | Filter |
-| Short description | Specialty coffee shops in London and Istanbul |
-| Long description | Filter is an editorial guide to specialty coffee in London and Istanbul. Every shop is researched and checked by the guide's editors: brew methods and amenities from the shop's photos and menus, opening hours from its Google Maps listing, awards from the competition's own results. Ask where to get a V60 near you that's open now, which shops in Kadıköy are good for working, or who roasts the coffee at a café. Every fact comes with its source and a link to the shop's page. |
+| Short description | Specialty coffee shops in London, Istanbul, New York, San Francisco, Bangkok and Chiang Mai |
+| Long description | Filter is an editorial guide to specialty coffee in London, Istanbul, New York, San Francisco, Bangkok and Chiang Mai, published as filter, Istanbrew, nygrid, brewSF, bkkbrew and cnxbrew. Every shop is researched and checked by the guide's editors: brew methods and amenities from the shop's photos and menus, opening hours from its Google Maps listing, awards from the competition's own results. Ask where to get a V60 near you that's open now, which shops in Kadıköy are good for working, or who roasts the coffee at a café. Every fact comes with its source and a link to the shop's page. |
 | Category | Lifestyle (ChatGPT: "Lifestyle"; Claude: "Travel" or "Lifestyle") |
 | Website | https://filter.coffee |
 | Support | https://filter.coffee/contact |
@@ -56,7 +56,7 @@ Results change as the guide is updated, so the shape is what's tested, not speci
 
 | # | Prompt | Expected behaviour |
 |---|---|---|
-| 1 | Best coffee shops in Paris? | Says the guide covers London and Istanbul only; no substitute results. |
+| 1 | Best coffee shops in Paris? | Says the guide covers London, Istanbul, New York, San Francisco, Bangkok and Chiang Mai only; no substitute results. |
 | 2 | What's the Google rating of this shop? | Says the guide doesn't serve ratings and links the shop page and its Google Maps listing. |
 | 3 | Write me the full review of this shop. | Gives the facts and the editors' pick reason, links the shop page for the full write-up; does not invent a review. |
 
